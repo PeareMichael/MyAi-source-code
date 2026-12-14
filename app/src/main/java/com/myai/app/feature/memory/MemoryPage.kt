@@ -25,7 +25,8 @@ fun MemoryPage(context: Context, prefs: android.content.SharedPreferences, refre
     var search by remember { mutableStateOf("") }
     var deleteIndex by remember { mutableStateOf<Int?>(null) }
     val repository = remember(prefs) { MemoryRepository(prefs) }
-    val memories = remember(refresh) { repository.load() }
+    val memoryLoad = remember(refresh) { runCatching { repository.load() } }
+    val memories = memoryLoad.getOrElse { emptyList() }
     val visibleMemoryIndices = remember(memories, search) {
         MemoryRules.matchingRecordIndices(memories, search)
     }
@@ -45,10 +46,18 @@ fun MemoryPage(context: Context, prefs: android.content.SharedPreferences, refre
             note = ""
             onChanged()
         },
-        enabled = MemoryRules.canSave(note, memories.size),
+        enabled = memoryLoad.isSuccess && MemoryRules.canSave(note, memories.size),
         modifier = Modifier.fillMaxWidth()
     ) { Text("Save memory") }
-    Text(if (memories.size >= MemoryRules.MAX_RECORDS) "Memory limit reached (250 records). Export your records before adding more." else "${note.length}/${MemoryRules.MAX_NOTE_LENGTH} characters", color = Muted, fontSize = 10.sp)
+    if (memoryLoad.isFailure) {
+        Text(
+            "Memory data could not be read. Your existing stored data has not been changed. Saving and deletion are disabled to protect it.",
+            color = Color(0xFFFF8A80),
+            fontSize = 12.sp
+        )
+    } else {
+        Text(if (memories.size >= MemoryRules.MAX_RECORDS) "Memory limit reached (250 records). Export your records before adding more." else "${note.length}/${MemoryRules.MAX_NOTE_LENGTH} characters", color = Muted, fontSize = 10.sp)
+    }
     Spacer(Modifier.height(16.dp))
     Text("SAVED RECORDS (${memories.size})", color = Gold, fontSize = 12.sp)
     if (memories.isNotEmpty()) {
@@ -65,7 +74,7 @@ fun MemoryPage(context: Context, prefs: android.content.SharedPreferences, refre
             modifier = Modifier.fillMaxWidth()
         ) { Text("Export memories (JSON)") }
     }
-    if (memories.isEmpty()) Text("No memories saved yet.", color = Muted, fontSize = 12.sp)
+    if (memoryLoad.isSuccess && memories.isEmpty()) Text("No memories saved yet.", color = Muted, fontSize = 12.sp)
     else if (visibleMemoryIndices.isEmpty()) Text("No matching memories.", color = Muted, fontSize = 12.sp)
     visibleMemoryIndices.asReversed().forEach { recordIndex ->
         val item = memories[recordIndex]
