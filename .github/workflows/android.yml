@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [ "myai-2.0-clean-start", "myai-2.0-v0.2-foundation" ]
+    branches: [ "main" ]
   pull_request:
     branches: [ "myai-2.0-clean-start", "myai-2.0-v0.2-foundation" ]
   workflow_dispatch:
