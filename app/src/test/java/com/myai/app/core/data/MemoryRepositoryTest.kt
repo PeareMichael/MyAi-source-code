@@ -25,6 +25,31 @@ class MemoryRepositoryTest {
     }
 
     @Test
+    fun loadRejectsMalformedJsonInsteadOfTreatingItAsAnEmptyStore() {
+        val preferences = InMemoryPreferences("""[{"type":"Fact","text":""")
+
+        try {
+            MemoryRepository(preferences.sharedPreferences).load()
+            throw AssertionError("Expected malformed stored data to be rejected")
+        } catch (_: MemoryDataCorruptionException) {
+            assertEquals("""[{"type":"Fact","text":""", preferences.value)
+        }
+    }
+
+    @Test
+    fun addDoesNotOverwriteMalformedStoredData() {
+        val malformed = """[{"type":"Fact","text":"""
+        val preferences = InMemoryPreferences(malformed)
+
+        try {
+            MemoryRepository(preferences.sharedPreferences).add(MemoryRecord("Fact", "New", 2L))
+            throw AssertionError("Expected add to reject malformed stored data")
+        } catch (_: MemoryDataCorruptionException) {
+            assertEquals(malformed, preferences.value)
+        }
+    }
+
+    @Test
     fun addAppendsWithoutDiscardingExistingUnknownFields() {
         val preferences = InMemoryPreferences(
             """[{"type":"Experience","text":"First","created":1,"future":"keep"}]"""
