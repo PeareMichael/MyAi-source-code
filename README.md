@@ -2,6 +2,10 @@
 
 This repository is the designated home for the MyAi 2.0 Android application source code, architecture documentation and tests.
 
+## Imported baseline
+
+The current `main` branch contains a snapshot of the verified legacy Android source at commit `7f6fdd90682a407c6e685e9c2b74bb1b871a817b` from `PeareMichael/myai-growing-mind`. The original repository and its history remain untouched. See [SOURCE_IMPORT.md](docs/SOURCE_IMPORT.md) for provenance and [LEGACY_README.md](docs/LEGACY_README.md) for the preserved original README.
+
 ## Scope
 - Application source and build configuration.
 - Architecture and module documentation.
