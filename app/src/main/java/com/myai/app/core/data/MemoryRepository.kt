@@ -12,12 +12,20 @@ import org.json.JSONArray
  * - each JSON record retains type, text and created fields
  */
 class MemoryRepository(private val preferences: SharedPreferences) {
-    fun load(): List<MemoryRecord> = runCatching {
-        val array = JSONArray(preferences.getString(MEMORIES_KEY, EMPTY_ARRAY))
-        (0 until array.length()).map { index ->
-            MemoryRecord.fromJsonObject(array.getJSONObject(index))
+    fun load(): List<MemoryRecord> {
+        val stored = preferences.getString(MEMORIES_KEY, EMPTY_ARRAY) ?: EMPTY_ARRAY
+        return try {
+            val array = JSONArray(stored)
+            (0 until array.length()).map { index ->
+                MemoryRecord.fromJsonObject(array.getJSONObject(index))
+            }
+        } catch (error: Exception) {
+            throw MemoryDataCorruptionException(
+                "Stored memory data could not be read. The original data has been left unchanged.",
+                error
+            )
         }
-    }.getOrDefault(emptyList())
+    }
 
     fun save(records: List<MemoryRecord>) {
         val array = JSONArray()
@@ -26,6 +34,8 @@ class MemoryRepository(private val preferences: SharedPreferences) {
     }
 
     fun add(record: MemoryRecord) {
+        // load() must succeed before save() is reached; malformed data is never
+        // silently replaced with an empty list.
         save(load() + record)
     }
 
@@ -45,3 +55,6 @@ class MemoryRepository(private val preferences: SharedPreferences) {
         private const val EMPTY_ARRAY = "[]"
     }
 }
+
+class MemoryDataCorruptionException(message: String, cause: Throwable) :
+    IllegalStateException(message, cause)
