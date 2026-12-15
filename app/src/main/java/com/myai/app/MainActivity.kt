@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity() {
                     speechStatus = speechController.status.value,
                     onSpeak = speechController::speak,
                     onReport = ::shareDiagnostics,
+                    onTest = ::runAutomatedTests,
                     onEvent = ::event
                 )
             }
@@ -93,6 +94,69 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent.createChooser(intent, "Share diagnostics report"))
     }
 
+    private fun runAutomatedTests(): String {
+        val store = AutomatedTestRunStore(File(filesDir, "myai-test-runs.json"))
+        val runId = store.beginRun()
+        var passed = 0
+        var warnings = 0
+        var failed = 0
+
+        fun check(name: String, block: () -> Pair<String, String>) {
+            try {
+                val (status, detail) = block()
+                store.recordCheck(runId, name, status, detail)
+                when (status) {
+                    AutomatedTestRunStore.PASS -> passed++
+                    AutomatedTestRunStore.WARN, AutomatedTestRunStore.NOT_INTEGRATED, AutomatedTestRunStore.BLOCKED -> warnings++
+                    else -> failed++
+                }
+            } catch (error: Exception) {
+                store.recordCheck(runId, name, AutomatedTestRunStore.FAIL, "Check could not complete")
+                failed++
+            }
+        }
+        check("app_private_storage") {
+            val ok = filesDir.isDirectory && filesDir.canWrite()
+            (if (ok) AutomatedTestRunStore.PASS else AutomatedTestRunStore.FAIL) to
+                (if (ok) "App-private storage is writable" else "App-private storage is unavailable")
+        }
+        check("orientation_data") {
+            val prefs = getSharedPreferences("myai", Context.MODE_PRIVATE)
+            val saved = prefs.getBoolean("orientation_saved", false)
+            val answers = runCatching { org.json.JSONArray(prefs.getString("orientation_answers", "[]")) }.getOrNull()
+            val valid = saved && answers != null && answers.length() == 5
+            (if (valid) AutomatedTestRunStore.PASS else AutomatedTestRunStore.WARN) to
+                (if (valid) "Five orientation answers are stored" else "Orientation is incomplete or its structure is invalid")
+        }
+        check("memory_store") {
+            val raw = getSharedPreferences("myai", Context.MODE_PRIVATE).getString("memories", "[]")
+            val records = runCatching { org.json.JSONArray(raw ?: "[]") }.getOrNull()
+            val valid = records != null && (0 until records.length()).all { records.optJSONObject(it) != null }
+            (if (valid) AutomatedTestRunStore.PASS else AutomatedTestRunStore.FAIL) to
+                (if (valid) "${records!!.length()} memory records have readable structure" else "Memory store is unreadable; original data was not changed")
+        }
+        check("text_to_speech_engine") {
+            val ready = speechController.isReady
+            (if (ready) AutomatedTestRunStore.PASS else AutomatedTestRunStore.WARN) to
+                (if (ready) "TTS engine initialised; audible playback not verified" else "TTS engine is not ready; audible playback not verified")
+        }
+        check("event_log") {
+            val log = File(filesDir, "myai-events.log")
+            val ok = !log.exists() || log.canRead()
+            (if (ok) AutomatedTestRunStore.PASS else AutomatedTestRunStore.WARN) to
+                (if (ok) "Event log is readable or not yet created" else "Event log could not be read")
+        }
+        check("crash_report") {
+            val crash = File(filesDir, "myai-last-crash.txt")
+            val ok = !crash.exists() || crash.canRead()
+            (if (ok) AutomatedTestRunStore.PASS else AutomatedTestRunStore.WARN) to
+                (if (ok) "Crash snapshot is readable or none is recorded" else "Crash snapshot could not be read")
+        }
+        store.finishRun(runId)
+        event("automated_test_completed")
+        return "Test run saved: $passed passed, $warnings warnings, $failed failed. History retained on this device."
+    }
+
     private fun buildReport(): String =
         DiagnosticsReportBuilder(this, eventLogger).build(speechController.isReady)
 
@@ -110,6 +174,7 @@ private fun MyAiApp(
     speechStatus: String,
     onSpeak: (String) -> Unit,
     onReport: () -> Unit,
+    onTest: () -> String,
     onEvent: (String) -> Unit
 ) {
     var page by remember { mutableStateOf("Home") }
@@ -141,7 +206,7 @@ private fun MyAiApp(
                     "Home" -> HomePage(isSpeaking, speechStatus, onSpeak, onReport, orientationSaved, onNavigate = { page = it })
                     "Orientation" -> OrientationPage(prefs, orientationSaved, onSaved = { orientationSaved = true; onEvent("orientation_saved") })
                     "Memory" -> MemoryPage(context, prefs, memoryRefresh, onChanged = { memoryRefresh++; onEvent("memory_record_saved") })
-                    else -> DiagnosticsPage(onReport, speechStatus, orientationSaved, prefs, memoryRefresh)
+                    else -> DiagnosticsPage(onReport, onTest, speechStatus, orientationSaved, prefs, memoryRefresh)
                 }
             }
         }
@@ -217,7 +282,8 @@ private fun OrientationPage(prefs: android.content.SharedPreferences, saved: Boo
 
 
 @Composable
-private fun DiagnosticsPage(onReport: () -> Unit, speechStatus: String, orientationSaved: Boolean, prefs: android.content.SharedPreferences, refresh: Int) {
+private fun DiagnosticsPage(onReport: () -> Unit, onTest: () -> String, speechStatus: String, orientationSaved: Boolean, prefs: android.content.SharedPreferences, refresh: Int) {
+    var testResult by remember { mutableStateOf("No test run this session") }
     val memoryStatus = remember(refresh) { memoryRecordCountLabel(prefs.getString("memories", "[]")) }
     Text("SYSTEM CHECK", color = Gold, fontSize = 13.sp)
     StatusPanel("Interface", "Available")
@@ -227,8 +293,12 @@ private fun DiagnosticsPage(onReport: () -> Unit, speechStatus: String, orientat
     StatusPanel("Offline AI", "Not integrated")
     StatusPanel("Signed file patching", "Not integrated")
     Spacer(Modifier.height(14.dp))
-    Text("The report includes app/device health, module readiness, recent event names and the last captured crash. It does not include saved memory text.", color = Muted, fontSize = 12.sp)
-    Button(onClick = onReport, Modifier.fillMaxWidth()) { Text("Generate diagnostics report") }
+    Text("TEST runs automated local checks and saves each result to on-device history. It does not create a report.", color = Muted, fontSize = 12.sp)
+    Button(onClick = { testResult = onTest() }, Modifier.fillMaxWidth()) { Text("TEST") }
+    Text(testResult, color = Color.White, fontSize = 12.sp)
+    Spacer(Modifier.height(8.dp))
+    Text("DATA REPORT creates and shares one consolidated device report, including stored test history. It does not rerun tests or clear history.", color = Muted, fontSize = 12.sp)
+    Button(onClick = onReport, Modifier.fillMaxWidth()) { Text("DATA REPORT") }
 }
 
 @Composable
