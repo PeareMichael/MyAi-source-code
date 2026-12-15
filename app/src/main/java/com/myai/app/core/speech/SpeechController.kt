@@ -20,8 +20,8 @@ class SpeechController(
     private val lifecycle = SpeechLifecycleState()
 
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var speechRate = context.getSharedPreferences("myai", Context.MODE_PRIVATE)
-        .getFloat("speech_rate", 1f).coerceIn(0.5f, 2f)
+    private val preferences = context.getSharedPreferences("myai", Context.MODE_PRIVATE)
+    private var speechRate = preferences.getFloat("speech_rate", 1f).coerceIn(0.5f, 2f)
     private val speakingState = mutableStateOf(false)
     private val statusState = mutableStateOf("Initialising speech")
 
@@ -60,8 +60,7 @@ class SpeechController(
     fun setSpeechRate(rate: Float) {
         speechRate = rate.coerceIn(0.5f, 2f)
         textToSpeech?.setSpeechRate(speechRate)
-        // Preference storage keeps the setting stable across app restarts.
-        // The engine's context is application-scoped; reuse the controller's initial preference store.
+        preferences.edit().putFloat("speech_rate", speechRate).apply()
     }
 
     fun speak(text: String) {
