@@ -61,6 +61,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         eventLogger = AppEventLogger(filesDir)
+        runCatching {
+            AutomatedTestRunStore(File(filesDir, "myai-test-runs.json")).markAbandonedRunsInterrupted()
+        }
         CrashDiagnostics.install(File(filesDir, "myai-last-crash.txt"))
         event("app_started")
         speechController = SpeechController(this, ::event)
