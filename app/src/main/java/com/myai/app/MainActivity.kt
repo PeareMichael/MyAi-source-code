@@ -35,6 +35,7 @@ import kotlin.math.abs
 import kotlin.math.sin
 import com.myai.app.feature.memory.MemoryPage
 import com.myai.app.core.diagnostics.AppEventLogger
+import com.myai.app.core.diagnostics.AutomatedTestRunStore
 import com.myai.app.core.diagnostics.DiagnosticsReportBuilder
 import com.myai.app.core.diagnostics.CrashDiagnostics
 import com.myai.app.core.diagnostics.memoryRecordCountLabel
