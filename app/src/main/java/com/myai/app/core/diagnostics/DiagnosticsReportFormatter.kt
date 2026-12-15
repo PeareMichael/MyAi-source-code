@@ -47,7 +47,7 @@ internal object DiagnosticsReportFormatter {
         appendLine("Secure asset patch manager: not yet integrated")
         appendLine("[RECENT EVENTS]")
         snapshot.recentEvents.forEach { appendLine(it) }
-        appendLine("[LAST CRASH]")
+        appendLine("[AUTOMATED TEST HISTORY]")\n        if (testRunHistory.isEmpty()) appendLine("No automated test runs stored")\n        testRunHistory.forEach { appendLine(it) }\n        appendLine("[LAST CRASH]")
         appendLine(snapshot.crashReportLabel)
         appendLine("[PRIVACY]")
         appendLine("Conversation text, contacts, location, accounts, serial/IMEI and credentials are not collected.")
