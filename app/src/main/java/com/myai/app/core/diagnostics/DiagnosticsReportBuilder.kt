@@ -56,7 +56,7 @@ class DiagnosticsReportBuilder(
                     }
                     buildString {
                         append("Run ${run.optString("id")} [${run.optString("status")}]")
-                        summary.forEach { append("\\n  ").append(it) }
+                        summary.forEach { append("\n  ").append(it) }
                     }
                 }
         }.getOrElse { listOf("Test history unavailable — stored data could not be read") }
