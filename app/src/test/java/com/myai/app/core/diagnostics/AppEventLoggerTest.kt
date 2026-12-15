@@ -73,4 +73,23 @@ class AppEventLoggerTest {
             notADirectory.delete()
         }
     }
+
+    @Test
+    fun freeTextAndOverlongEventNamesAreNotPersisted() {
+        val directory = Files.createTempDirectory("myai-events").toFile()
+        try {
+            val logger = AppEventLogger(directory)
+
+            logger.record("user email alice@example.com")
+            logger.record("token=private-secret")
+            logger.record("x".repeat(49))
+
+            val persisted = directory.resolve("myai-events.log").readLines()
+            assertEquals(3, persisted.size)
+            assertTrue(persisted.all { it.endsWith("invalid_event") })
+            assertTrue(persisted.none { it.contains("alice") || it.contains("private-secret") })
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
 }
