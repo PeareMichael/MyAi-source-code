@@ -157,6 +157,21 @@ class MainActivity : ComponentActivity() {
             (if (ok) AutomatedTestRunStore.PASS else AutomatedTestRunStore.WARN) to
                 (if (ok) "Crash snapshot is readable or none is recorded" else "Crash snapshot could not be read")
         }
+        check("ai_brain") {
+            AutomatedTestRunStore.NOT_INTEGRATED to "Genuine AI response engine is not integrated"
+        }
+        check("speech_recognition") {
+            AutomatedTestRunStore.NOT_INTEGRATED to "Speech-to-text input is not integrated"
+        }
+        check("multi_turn_context") {
+            AutomatedTestRunStore.NOT_INTEGRATED to "Conversation context pipeline is not integrated"
+        }
+        check("personality_engine") {
+            AutomatedTestRunStore.NOT_INTEGRATED to "Evolving Personality engine is not integrated"
+        }
+        check("secure_update") {
+            AutomatedTestRunStore.NOT_INTEGRATED to "Secure signed update manager is not integrated"
+        }
         val saved = runCatching { store.finishRun(runId) }.isSuccess
         event("automated_test_completed")
         return if (saved) {
