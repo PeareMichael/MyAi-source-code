@@ -79,7 +79,7 @@ class AppEventLoggerTest {
         val directory = Files.createTempDirectory("myai-events").toFile()
         try {
             val log = directory.resolve("myai-events.log")
-            log.writeText("12:00:00 user email alice@example.com\\n13:00:00 token=private-secret\\n")
+            log.writeText("12:00:00 user email alice@example.com\n13:00:00 token=private-secret\n")
 
             val logger = AppEventLogger(directory)
 
