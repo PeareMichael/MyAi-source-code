@@ -42,6 +42,22 @@ class AutomatedTestRunStoreTest {
     }
 
     @Test
+    fun marksPreviousProcessRunsAsInterruptedWithoutLosingChecks() {
+        val directory = Files.createTempDirectory("myai-interrupted-run").toFile()
+        val file = File(directory, "runs.json")
+        val store = AutomatedTestRunStore(file)
+        val id = store.beginRun(456)
+        store.recordCheck(id, "orientation_data", AutomatedTestRunStore.PASS, "Five answers stored")
+
+        AutomatedTestRunStore(file).markAbandonedRunsInterrupted(789)
+        val recovered = AutomatedTestRunStore(file).loadRuns().single()
+        assertEquals(AutomatedTestRunStore.INTERRUPTED, recovered.getString("status"))
+        assertEquals(1, recovered.getJSONArray("checks").length())
+        assertEquals(789L, recovered.getLong("interruptedAt"))
+        directory.deleteRecursively()
+    }
+
+    @Test
     fun rejectsUnsafeCheckNamesAndDetails() {
         val directory = Files.createTempDirectory("myai-safe-run").toFile()
         val store = AutomatedTestRunStore(File(directory, "runs.json"))
