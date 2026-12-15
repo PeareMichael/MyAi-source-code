@@ -39,6 +39,7 @@ import com.myai.app.core.diagnostics.DiagnosticsReportBuilder
 import com.myai.app.core.diagnostics.CrashDiagnostics
 import com.myai.app.core.diagnostics.memoryRecordCountLabel
 import com.myai.app.core.speech.SpeechController
+import com.myai.app.core.data.OrientationStore
 
 private val Bg = Color(0xFF10141D)
 private val Panel = Color(0xFF202735)
@@ -182,13 +183,9 @@ private fun StatusPanel(title: String, value: String) {
 
 @Composable
 private fun OrientationPage(prefs: android.content.SharedPreferences, saved: Boolean, onSaved: () -> Unit) {
+    val orientationStore = remember(prefs) { OrientationStore(prefs) }
     val answers = remember { mutableStateListOf<String>().apply {
-        val stored = prefs.getString("orientation_answers", null)
-        if (stored != null) runCatching {
-            val a = JSONArray(stored)
-            for (i in 0 until a.length()) add(a.optString(i))
-        }
-        while (size < 5) add("")
+        addAll(orientationStore.loadAnswers())
     } }
     Text("FIRST-LAUNCH ORIENTATION", color = Gold, fontSize = 13.sp)
     Spacer(Modifier.height(6.dp))
@@ -209,9 +206,7 @@ private fun OrientationPage(prefs: android.content.SharedPreferences, saved: Boo
     } else {
         Button(
             onClick = {
-                val json = JSONArray()
-                answers.forEach { json.put(it.trim()) }
-                prefs.edit().putString("orientation_answers", json.toString()).putBoolean("orientation_saved", true).apply()
+                orientationStore.saveOriginalAnswers(answers)
                 onSaved()
             },
             enabled = answers.all { it.isNotBlank() },
