@@ -48,6 +48,21 @@ internal class AutomatedTestRunStore(private val file: File) {
         writeRuns(trim(runs))
     }
 
+    /** Marks runs left active by a previous process as interrupted. */
+    @Synchronized
+    fun markAbandonedRunsInterrupted(at: Long = System.currentTimeMillis()) {
+        val runs = readRuns()
+        var changed = false
+        for (index in 0 until runs.length()) {
+            val run = runs.optJSONObject(index) ?: continue
+            if (run.optString("status") == RUNNING) {
+                run.put("status", INTERRUPTED).put("interruptedAt", at)
+                changed = true
+            }
+        }
+        if (changed) writeRuns(runs)
+    }
+
     @Synchronized
     fun loadRuns(): List<JSONObject> {
         val runs = readRuns()
@@ -100,6 +115,7 @@ internal class AutomatedTestRunStore(private val file: File) {
     companion object {
         const val RUNNING = "RUNNING"
         const val COMPLETE = "COMPLETE"
+        const val INTERRUPTED = "INTERRUPTED"
         const val PASS = "PASS"
         const val WARN = "WARN"
         const val FAIL = "FAIL"
