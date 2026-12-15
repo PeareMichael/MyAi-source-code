@@ -45,13 +45,19 @@ class SpeechController(
 
                     override fun onDone(id: String?) {
                         onEvent("speech_completed")
-                        mainHandler.post { speakingState.value = false }
+                        mainHandler.post {
+                            speakingState.value = false
+                            statusState.value = "Speech ready"
+                        }
                     }
 
                     @Deprecated("Deprecated in Java")
                     override fun onError(id: String?) {
                         onEvent("speech_error")
-                        mainHandler.post { speakingState.value = false }
+                        mainHandler.post {
+                            speakingState.value = false
+                            statusState.value = "Speech error"
+                        }
                     }
                 })
             }
@@ -59,15 +65,16 @@ class SpeechController(
     }
 
     fun speak(text: String) {
-        if (!ready) {
-            statusState.value = "Speech engine is not ready"
+        val safeText = SpeechRequestPolicy.prepare(text, ready)
+        if (safeText == null) {
+            statusState.value = if (ready) "Enter text to speak" else "Speech engine is not ready"
             onEvent("speech_blocked")
             return
         }
 
         onEvent("speech_requested")
         textToSpeech?.speak(
-            text.take(3000),
+            safeText,
             TextToSpeech.QUEUE_FLUSH,
             null,
             "myai-${System.currentTimeMillis()}"
