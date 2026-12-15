@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
                     isSpeaking = speechController.isSpeaking.value,
                     speechStatus = speechController.status.value,
                     onSpeak = speechController::speak,
+                    onSpeechRateChange = speechController::setSpeechRate,
                     onReport = ::shareDiagnostics,
                     onTest = ::runAutomatedTests,
                     onEvent = ::event
@@ -200,6 +201,7 @@ private fun MyAiApp(
     isSpeaking: Boolean,
     speechStatus: String,
     onSpeak: (String) -> Unit,
+    onSpeechRateChange: (Float) -> Unit,
     onReport: () -> Unit,
     onTest: () -> String,
     onEvent: (String) -> Unit
@@ -208,6 +210,7 @@ private fun MyAiApp(
     val prefs = remember { context.getSharedPreferences("myai", Context.MODE_PRIVATE) }
     var orientationSaved by remember { mutableStateOf(prefs.getBoolean("orientation_saved", false)) }
     var memoryRefresh by remember { mutableIntStateOf(0) }
+    var speechRate by remember { mutableFloatStateOf(prefs.getFloat("speech_rate", 1f).coerceIn(0.5f, 2f)) }
 
     Surface(Modifier.fillMaxSize(), color = Bg) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp)) {
@@ -219,10 +222,10 @@ private fun MyAiApp(
                 Text("v0.2.0", color = Muted, fontSize = 12.sp)
             }
             Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                listOf("Home", "Orientation", "Memory", "Diagnostics").forEach { item ->
-                    TextButton(onClick = { page = item }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 2.dp)) {
-                        Text(item, color = if (page == item) Gold else Muted, fontSize = 10.sp)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf("Home", "Orientation", "Memory", "Diagnostics", "Settings").forEach { item ->
+                    TextButton(onClick = { page = item }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                        Text(item, color = if (page == item) Gold else Muted, fontSize = 11.sp)
                     }
                 }
             }
@@ -233,7 +236,12 @@ private fun MyAiApp(
                     "Home" -> HomePage(isSpeaking, speechStatus, onSpeak, onReport, orientationSaved, onNavigate = { page = it })
                     "Orientation" -> OrientationPage(prefs, orientationSaved, onSaved = { orientationSaved = true; onEvent("orientation_saved") })
                     "Memory" -> MemoryPage(context, prefs, memoryRefresh, onChanged = { memoryRefresh++; onEvent("memory_record_saved") })
-                    else -> DiagnosticsPage(onReport, onTest, speechStatus, orientationSaved, prefs, memoryRefresh)
+                    "Diagnostics" -> DiagnosticsPage(onReport, onTest, speechStatus, orientationSaved, prefs, memoryRefresh)
+                    else -> SettingsPage(speechRate, onRateChange = { rate ->
+                        speechRate = rate.coerceIn(0.5f, 2f)
+                        onSpeechRateChange(speechRate)
+                        onEvent("speech_rate_changed")
+                    })
                 }
             }
         }
@@ -263,6 +271,30 @@ private fun HomePage(
     Button(onClick = { onNavigate("Orientation") }, Modifier.fillMaxWidth()) { Text("Open orientation") }
     OutlinedButton(onClick = { onNavigate("Memory") }, Modifier.fillMaxWidth()) { Text("Open memory store") }
     OutlinedButton(onClick = onReport, Modifier.fillMaxWidth()) { Text("DATA REPORT") }
+}
+
+@Composable
+private fun SettingsPage(speechRate: Float, onRateChange: (Float) -> Unit) {
+    Text("SETTINGS", color = Gold, fontSize = 13.sp)
+    Spacer(Modifier.height(8.dp))
+    Text("Speech output", color = Color.White, fontSize = 16.sp)
+    Text("Speech rate", color = Muted, fontSize = 12.sp)
+    Text(String.format(Locale.UK, "%.1fx", speechRate), color = Gold, fontSize = 20.sp)
+    Slider(
+        value = speechRate,
+        onValueChange = onRateChange,
+        valueRange = 0.5f..2f,
+        steps = 14
+    )
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("Slower", color = Muted, fontSize = 11.sp)
+        Text("Faster", color = Muted, fontSize = 11.sp)
+    }
+    OutlinedButton(onClick = { onRateChange(1f) }, Modifier.fillMaxWidth()) {
+        Text("Reset speech rate")
+    }
+    Spacer(Modifier.height(12.dp))
+    Text("The selected rate is saved on this device and applied to future speech. Actual voice availability and audible quality depend on the Android text-to-speech engine.", color = Muted, fontSize = 12.sp)
 }
 
 @Composable
