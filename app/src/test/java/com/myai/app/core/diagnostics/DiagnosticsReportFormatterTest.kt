@@ -34,7 +34,19 @@ class DiagnosticsReportFormatterTest {
         assertFalse(report.contains("Memory contents:"))
         assertFalse(report.contains("Orientation answers:"))
         assertFalse(report.contains("Conversation transcript:"))
-        assertFalse(report.contains("User message:"))
+        assertFalse(report.contains("User message:"))\n        assertFalse(report.contains("Private orientation answer"))
+    }
+
+
+    @Test
+    fun reportIncludesStoredTestHistoryWithoutRerunningIt() {
+        val report = DiagnosticsReportFormatter.format(
+            sampleSnapshot(),
+            listOf("Run 123 [COMPLETE]", "  orientation_data: PASS — Five answers stored")
+        )
+        assertTrue(report.contains("[AUTOMATED TEST HISTORY]"))
+        assertTrue(report.contains("Run 123 [COMPLETE]"))
+        assertTrue(report.contains("orientation_data: PASS"))
     }
 
     private fun sampleSnapshot() = DiagnosticsReportSnapshot(
