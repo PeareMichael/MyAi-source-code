@@ -17,9 +17,6 @@ class DiagnosticsReportBuilder(
     private val context: Context,
     private val eventLogger: AppEventLogger
 ) {
-    companion object {
-        private const val MAX_CRASH_REPORT_CHARS = 8_192
-    }
     fun build(textToSpeechReady: Boolean): String {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo()
@@ -55,7 +52,7 @@ class DiagnosticsReportBuilder(
             eventLogger.recentEvents().forEach { appendLine(it) }
             appendLine("[LAST CRASH]")
             val crashFile = java.io.File(context.filesDir, "myai-last-crash.txt")
-            appendLine(if (crashFile.exists()) crashFile.readText().take(MAX_CRASH_REPORT_CHARS) else "No recorded uncaught crash")
+            appendLine(crashReportLabel(crashFile))
             appendLine("[PRIVACY]")
             appendLine("Conversation text, contacts, location, accounts, serial/IMEI and credentials are not collected.")
             appendLine("Crash details may include the thread name and up to 24 app stack frames; exception messages are omitted.")
