@@ -44,6 +44,22 @@ class DiagnosticsReportBuilder(
             recentEvents = eventLogger.recentEvents(),
             crashReportLabel = crashReportLabel(java.io.File(context.filesDir, "myai-last-crash.txt"))
         )
-        return DiagnosticsReportFormatter.format(snapshot)
+        val testHistory = runCatching {
+            AutomatedTestRunStore(java.io.File(context.filesDir, "myai-test-runs.json"))
+                .loadRuns()
+                .map { run ->
+                    val checks = run.optJSONArray("checks") ?: org.json.JSONArray()
+                    val summary = (0 until checks.length()).mapNotNull { index ->
+                        checks.optJSONObject(index)?.let { check ->
+                            "${check.optString("name")}: ${check.optString("status")} — ${check.optString("detail")}"
+                        }
+                    }
+                    buildString {
+                        append("Run ${run.optString("id")} [${run.optString("status")}]")
+                        summary.forEach { append("\\n  ").append(it) }
+                    }
+                }
+        }.getOrElse { listOf("Test history unavailable — stored data could not be read") }
+        return DiagnosticsReportFormatter.format(snapshot, testHistory)
     }
 }
