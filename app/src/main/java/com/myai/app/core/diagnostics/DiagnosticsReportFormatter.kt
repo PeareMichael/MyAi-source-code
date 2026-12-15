@@ -24,7 +24,7 @@ internal data class DiagnosticsReportSnapshot(
 )
 
 internal object DiagnosticsReportFormatter {
-    fun format(snapshot: DiagnosticsReportSnapshot): String = buildString {
+    fun format(snapshot: DiagnosticsReportSnapshot, testRunHistory: List<String> = emptyList()): String = buildString {
         appendLine("MYAI 2.0 DIAGNOSTICS")
         appendLine("Generated: ${snapshot.generatedAt}")
         appendLine("[APP]")
