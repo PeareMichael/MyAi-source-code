@@ -22,8 +22,8 @@ class AutomatedTestRunStoreTest {
 
         val runs = store.loadRuns()
         assertEquals(20, runs.size)
-        assertEquals("3", runs.first().getString("id"))
-        assertEquals("22", runs.last().getString("id"))
+        assertEquals(3L, runs.first().getLong("startedAt"))
+        assertEquals(22L, runs.last().getLong("startedAt"))
         directory.deleteRecursively()
     }
 
