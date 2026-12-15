@@ -36,6 +36,8 @@ import kotlin.math.sin
 import com.myai.app.feature.memory.MemoryPage
 import com.myai.app.core.diagnostics.AppEventLogger
 import com.myai.app.core.diagnostics.DiagnosticsReportBuilder
+import com.myai.app.core.diagnostics.CrashDiagnostics
+import com.myai.app.core.diagnostics.memoryRecordCountLabel
 import com.myai.app.core.speech.SpeechController
 
 private val Bg = Color(0xFF10141D)
@@ -57,7 +59,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         eventLogger = AppEventLogger(filesDir)
-        installCrashDiagnostics()
+        CrashDiagnostics.install(File(filesDir, "myai-last-crash.txt"))
         event("app_started")
         speechController = SpeechController(this, ::event)
         setContent {
@@ -93,21 +95,6 @@ class MainActivity : ComponentActivity() {
     private fun buildReport(): String =
         DiagnosticsReportBuilder(this, eventLogger).build(speechController.isReady)
 
-    private fun installCrashDiagnostics() {
-        val old = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching {
-                File(filesDir, "myai-last-crash.txt").writeText(buildString {
-                    appendLine("Captured: ${Date()}")
-                    appendLine("Thread: ${thread.name}")
-                    appendLine("Exception: ${error.javaClass.name}")
-                    appendLine("Stack frames (message omitted):")
-                    error.stackTrace.take(24).forEach { appendLine("${it.className}.${it.methodName}:${it.lineNumber}") }
-                })
-            }
-            old?.uncaughtException(thread, error)
-        }
-    }
 
     override fun onDestroy() {
         if (::speechController.isInitialized) speechController.shutdown()
@@ -236,12 +223,12 @@ private fun OrientationPage(prefs: android.content.SharedPreferences, saved: Boo
 
 @Composable
 private fun DiagnosticsPage(onReport: () -> Unit, speechStatus: String, orientationSaved: Boolean, prefs: android.content.SharedPreferences, refresh: Int) {
-    val count = remember(refresh) { runCatching { JSONArray(prefs.getString("memories", "[]")).length() }.getOrDefault(0) }
+    val memoryStatus = remember(refresh) { memoryRecordCountLabel(prefs.getString("memories", "[]")) }
     Text("SYSTEM CHECK", color = Gold, fontSize = 13.sp)
     StatusPanel("Interface", "Available")
     StatusPanel("Text-to-speech", speechStatus)
     StatusPanel("Orientation", if (orientationSaved) "Saved" else "Incomplete")
-    StatusPanel("Memory store", "$count local records")
+    StatusPanel("Memory store", memoryStatus)
     StatusPanel("Offline AI", "Not integrated")
     StatusPanel("Signed file patching", "Not integrated")
     Spacer(Modifier.height(14.dp))

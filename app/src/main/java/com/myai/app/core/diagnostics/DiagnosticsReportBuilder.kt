@@ -28,9 +28,7 @@ class DiagnosticsReportBuilder(
         val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
         val prefs = context.getSharedPreferences("myai", Context.MODE_PRIVATE)
         val orientationSaved = prefs.getBoolean("orientation_saved", false)
-        val memoryCount = runCatching {
-            JSONArray(prefs.getString("memories", "[]")).length()
-        }.getOrDefault(0)
+        val memoryCount = memoryRecordCountLabel(prefs.getString("memories", "[]"))
 
         return buildString {
             appendLine("MYAI 2.0 DIAGNOSTICS")
@@ -50,7 +48,7 @@ class DiagnosticsReportBuilder(
             appendLine("UI: available")
             appendLine("Text-to-speech: $textToSpeechReady")
             appendLine("Orientation saved: $orientationSaved")
-            appendLine("Local memory records: $memoryCount")
+            appendLine("Memory store: $memoryCount")
             appendLine("Offline AI brain: not yet integrated")
             appendLine("Secure asset patch manager: not yet integrated")
             appendLine("[RECENT EVENTS]")
