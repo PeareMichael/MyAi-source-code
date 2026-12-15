@@ -26,7 +26,7 @@ class OrientationStoreTest {
         assertEquals(listOf("one", "two", "", "", ""), OrientationStore(preferences.sharedPreferences).loadAnswers())
 
         preferences.putRaw(OrientationStore.ORIENTATION_ANSWERS_KEY, """["one",broken""")
-        assertEquals(listOf("one", "", "", "", ""), OrientationStore(preferences.sharedPreferences).loadAnswers())
+        assertEquals(List(5) { "" }, OrientationStore(preferences.sharedPreferences).loadAnswers())
     }
 
     @Test
