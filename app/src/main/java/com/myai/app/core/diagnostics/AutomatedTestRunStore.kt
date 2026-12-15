@@ -49,8 +49,11 @@ internal class AutomatedTestRunStore(private val file: File) {
     }
 
     @Synchronized
-    fun loadRuns(): List<JSONObject> = (0 until readRuns().length()).map { index ->
-        JSONObject(readRuns().getJSONObject(index).toString())
+    fun loadRuns(): List<JSONObject> {
+        val runs = readRuns()
+        return (0 until runs.length()).map { index ->
+            JSONObject(runs.getJSONObject(index).toString())
+        }
     }
 
     private fun findRun(runs: JSONArray, id: String): JSONObject? {
@@ -72,12 +75,16 @@ internal class AutomatedTestRunStore(private val file: File) {
         file.parentFile?.mkdirs()
         val temporary = File(file.parentFile, "${file.name}.tmp")
         temporary.writeText(runs.toString())
-        if (file.exists() && !file.delete()) {
+        try {
+            java.nio.file.Files.move(
+                temporary.toPath(),
+                file.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE
+            )
+        } catch (error: Exception) {
             temporary.delete()
-            throw IllegalStateException("Could not replace automated test history.")
-        }
-        if (!temporary.renameTo(file)) {
-            throw IllegalStateException("Could not save automated test history.")
+            throw IllegalStateException("Could not save automated test history.", error)
         }
     }
 
