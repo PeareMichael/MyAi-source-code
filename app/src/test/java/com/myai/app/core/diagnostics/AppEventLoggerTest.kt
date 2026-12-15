@@ -83,7 +83,7 @@ class AppEventLoggerTest {
 
             val logger = AppEventLogger(directory)
 
-            assertEquals(2, logger.recentEvents().size)
+            assertEquals("Restored events: ${logger.recentEvents()}; file exists=${log.exists()}", 2, logger.recentEvents().size)
             assertTrue(logger.recentEvents().all { it.endsWith("invalid_event") })
             val sanitizedFile = log.readText()
             assertTrue(!sanitizedFile.contains("alice@example.com"))
