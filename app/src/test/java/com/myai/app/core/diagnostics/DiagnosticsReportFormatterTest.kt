@@ -34,7 +34,8 @@ class DiagnosticsReportFormatterTest {
         assertFalse(report.contains("Memory contents:"))
         assertFalse(report.contains("Orientation answers:"))
         assertFalse(report.contains("Conversation transcript:"))
-        assertFalse(report.contains("User message:"))\n        assertFalse(report.contains("Private orientation answer"))
+        assertFalse(report.contains("User message:"))
+        assertFalse(report.contains("Private orientation answer"))
     }
 
 
