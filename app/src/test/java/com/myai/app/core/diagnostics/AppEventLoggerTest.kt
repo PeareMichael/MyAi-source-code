@@ -75,6 +75,25 @@ class AppEventLoggerTest {
     }
 
     @Test
+    fun restoringLegacyFreeTextEventsSanitizesTheExistingLogFile() {
+        val directory = Files.createTempDirectory("myai-events").toFile()
+        try {
+            val log = directory.resolve("myai-events.log")
+            log.writeText("12:00:00 user email alice@example.com\\n13:00:00 token=private-secret\\n")
+
+            val logger = AppEventLogger(directory)
+
+            assertEquals(2, logger.recentEvents().size)
+            assertTrue(logger.recentEvents().all { it.endsWith("invalid_event") })
+            val sanitizedFile = log.readText()
+            assertTrue(!sanitizedFile.contains("alice@example.com"))
+            assertTrue(!sanitizedFile.contains("private-secret"))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun freeTextAndOverlongEventNamesAreNotPersisted() {
         val directory = Files.createTempDirectory("myai-events").toFile()
         try {
