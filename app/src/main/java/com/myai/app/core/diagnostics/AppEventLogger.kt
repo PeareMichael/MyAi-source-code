@@ -8,8 +8,8 @@ import java.util.Locale
 /**
  * Stores timestamped app event names for the local diagnostics report.
  *
- * Only caller-supplied event identifiers are recorded; this class must not
- * receive conversation text, memory contents, credentials or personal data.
+ * Event values are restricted to short identifiers so accidental free text,
+ * conversation content or personal data cannot be written to the event log.
  */
 class AppEventLogger(filesDir: File) {
     private val logFile = File(filesDir, LOG_FILE_NAME)
@@ -25,8 +25,13 @@ class AppEventLogger(filesDir: File) {
 
     @Synchronized
     fun record(name: String) {
+        val safeName = if (name.length <= MAX_EVENT_NAME_LENGTH && EVENT_NAME_PATTERN.matches(name)) {
+            name
+        } else {
+            INVALID_EVENT_NAME
+        }
         val stamp = SimpleDateFormat("HH:mm:ss", Locale.UK).format(Date())
-        val entry = "$stamp $name"
+        val entry = "$stamp $safeName"
         recentEvents.add(entry)
         while (recentEvents.size > MAX_RECENT_EVENTS) recentEvents.removeAt(0)
 
@@ -42,5 +47,8 @@ class AppEventLogger(filesDir: File) {
     companion object {
         private const val LOG_FILE_NAME = "myai-events.log"
         private const val MAX_RECENT_EVENTS = 30
+        private const val MAX_EVENT_NAME_LENGTH = 48
+        private const val INVALID_EVENT_NAME = "invalid_event"
+        private val EVENT_NAME_PATTERN = Regex("[a-z0-9_]+")
     }
 }
