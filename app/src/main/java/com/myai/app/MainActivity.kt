@@ -210,7 +210,7 @@ private fun MyAiApp(
     val prefs = remember { context.getSharedPreferences("myai", Context.MODE_PRIVATE) }
     var orientationSaved by remember { mutableStateOf(prefs.getBoolean("orientation_saved", false)) }
     var memoryRefresh by remember { mutableIntStateOf(0) }
-    var speechRate by remember { mutableFloatStateOf(prefs.getFloat("speech_rate", 1f).coerceIn(0.5f, 2f)) }
+    var speechRate by remember { mutableFloatStateOf(com.myai.app.core.speech.SpeechRatePolicy.normalize(prefs.getFloat("speech_rate", 1f))) }
 
     Surface(Modifier.fillMaxSize(), color = Bg) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp)) {
@@ -238,7 +238,7 @@ private fun MyAiApp(
                     "Memory" -> MemoryPage(context, prefs, memoryRefresh, onChanged = { memoryRefresh++; onEvent("memory_record_saved") })
                     "Diagnostics" -> DiagnosticsPage(onReport, onTest, speechStatus, orientationSaved, prefs, memoryRefresh)
                     else -> SettingsPage(speechRate, onRateChange = { rate ->
-                        speechRate = rate.coerceIn(0.5f, 2f)
+                        speechRate = com.myai.app.core.speech.SpeechRatePolicy.normalize(rate)
                         onSpeechRateChange(speechRate)
                         onEvent("speech_rate_changed")
                     })
