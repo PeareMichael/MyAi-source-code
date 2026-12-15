@@ -28,6 +28,17 @@ class AutomatedTestRunStoreTest {
     }
 
     @Test
+    fun createsDistinctRunIdsWhenRunsStartAtTheSameTime() {
+        val directory = Files.createTempDirectory("myai-run-id").toFile()
+        val store = AutomatedTestRunStore(File(directory, "runs.json"))
+        val first = store.beginRun(123)
+        val second = store.beginRun(123)
+        assertTrue(first != second)
+        assertEquals(2, store.loadRuns().size)
+        directory.deleteRecursively()
+    }
+
+    @Test
     fun persistsPartialRunAndDoesNotMarkItCompleteAutomatically() {
         val directory = Files.createTempDirectory("myai-partial-run").toFile()
         val file = File(directory, "runs.json")
