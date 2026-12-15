@@ -79,7 +79,7 @@ class AppEventLoggerTest {
         val directory = Files.createTempDirectory("myai-events").toFile()
         try {
             val log = directory.resolve("myai-events.log")
-            log.writeText("12:00:00 user email alice@example.com\n13:00:00 token=private-secret\n")
+            log.writeText("12:00:00 user email alice@example.com\\n13:00:00 token=private-secret\\n")
 
             val logger = AppEventLogger(directory)
 
@@ -107,6 +107,26 @@ class AppEventLoggerTest {
             assertEquals(3, persisted.size)
             assertTrue(persisted.all { it.endsWith("invalid_event") })
             assertTrue(persisted.none { it.contains("alice") || it.contains("private-secret") })
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun recordResanitizesDiskEntriesChangedAfterLoggerInitialisation() {
+        val directory = Files.createTempDirectory("myai-events").toFile()
+        try {
+            val log = directory.resolve("myai-events.log")
+            val logger = AppEventLogger(directory)
+            log.writeText("12:00:00 user email alice@example.com\\n13:00:00 token=private-secret\\n")
+
+            logger.record("app_resumed")
+
+            val persisted = log.readText()
+            assertTrue(!persisted.contains("alice@example.com"))
+            assertTrue(!persisted.contains("private-secret"))
+            assertTrue(persisted.contains("invalid_event"))
+            assertTrue(persisted.contains("app_resumed"))
         } finally {
             directory.deleteRecursively()
         }
