@@ -3,6 +3,7 @@ package com.myai.app.core.diagnostics
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.UUID
 
 /**
  * Stores privacy-safe automated test runs in app-private storage.
@@ -12,14 +13,14 @@ internal class AutomatedTestRunStore(private val file: File) {
     @Synchronized
     fun beginRun(startedAt: Long = System.currentTimeMillis()): String {
         val run = JSONObject()
-            .put("id", startedAt.toString())
+            .put("id", UUID.randomUUID().toString())
             .put("startedAt", startedAt)
             .put("status", RUNNING)
             .put("checks", JSONArray())
         val runs = readRuns()
         runs.put(run)
         writeRuns(trim(runs))
-        return startedAt.toString()
+        return run.getString("id")
     }
 
     @Synchronized
