@@ -4,7 +4,6 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.StatFs
-import org.json.JSONArray
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -27,36 +26,24 @@ class DiagnosticsReportBuilder(
         val orientationSaved = prefs.getBoolean("orientation_saved", false)
         val memoryCount = memoryRecordCountLabel(prefs.getString("memories", "[]"))
 
-        return buildString {
-            appendLine("MYAI 2.0 DIAGNOSTICS")
-            appendLine("Generated: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.UK).format(Date())}")
-            appendLine("[APP]")
-            appendLine("Version: ${packageInfo.versionName} (${packageInfo.versionCode})")
-            appendLine("Package: ${context.packageName}")
-            appendLine("Build: ${if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) "debug" else "release"}")
-            appendLine("[DEVICE]")
-            appendLine("Manufacturer/model: ${Build.MANUFACTURER} ${Build.MODEL}")
-            appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
-            appendLine("ABIs: ${Build.SUPPORTED_ABIS.joinToString()}")
-            appendLine("RAM total/available MB: ${memoryInfo.totalMem / 1048576}/${memoryInfo.availMem / 1048576}")
-            appendLine("Low memory: ${memoryInfo.lowMemory}")
-            appendLine("App storage free MB: ${storage.availableBytes / 1048576}")
-            appendLine("[MODULE STATUS]")
-            appendLine("UI: available")
-            appendLine("Text-to-speech: $textToSpeechReady")
-            appendLine("Orientation saved: $orientationSaved")
-            appendLine("Memory store: $memoryCount")
-            appendLine("Offline AI brain: not yet integrated")
-            appendLine("Secure asset patch manager: not yet integrated")
-            appendLine("[RECENT EVENTS]")
-            eventLogger.recentEvents().forEach { appendLine(it) }
-            appendLine("[LAST CRASH]")
-            val crashFile = java.io.File(context.filesDir, "myai-last-crash.txt")
-            appendLine(crashReportLabel(crashFile))
-            appendLine("[PRIVACY]")
-            appendLine("Conversation text, contacts, location, accounts, serial/IMEI and credentials are not collected.")
-            appendLine("Crash details may include the thread name and up to 24 app stack frames; exception messages are omitted.")
-            appendLine("This report does not collect conversation text, memory contents, contacts, location, accounts, serial/IMEI or credentials.")
-        }
+        val snapshot = DiagnosticsReportSnapshot(
+            generatedAt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.UK).format(Date()),
+            versionLabel = "${packageInfo.versionName} (${packageInfo.versionCode})",
+            packageName = context.packageName,
+            buildType = if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) "debug" else "release",
+            manufacturerModel = "${Build.MANUFACTURER} ${Build.MODEL}",
+            androidVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            abis = Build.SUPPORTED_ABIS.joinToString(),
+            totalRamMb = memoryInfo.totalMem / 1048576,
+            availableRamMb = memoryInfo.availMem / 1048576,
+            lowMemory = memoryInfo.lowMemory,
+            appStorageFreeMb = storage.availableBytes / 1048576,
+            textToSpeechReady = textToSpeechReady,
+            orientationSaved = orientationSaved,
+            memoryCountLabel = memoryCount,
+            recentEvents = eventLogger.recentEvents(),
+            crashReportLabel = crashReportLabel(java.io.File(context.filesDir, "myai-last-crash.txt"))
+        )
+        return DiagnosticsReportFormatter.format(snapshot)
     }
 }
