@@ -21,7 +21,7 @@ class SpeechController(
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val preferences = context.getSharedPreferences("myai", Context.MODE_PRIVATE)
-    private var speechRate = preferences.getFloat("speech_rate", 1f).coerceIn(0.5f, 2f)
+    private var speechRate = SpeechRatePolicy.normalize(preferences.getFloat("speech_rate", SpeechRatePolicy.DEFAULT))
     private val speakingState = mutableStateOf(false)
     private val statusState = mutableStateOf("Initialising speech")
 
@@ -58,7 +58,7 @@ class SpeechController(
     }
 
     fun setSpeechRate(rate: Float) {
-        speechRate = rate.coerceIn(0.5f, 2f)
+        speechRate = SpeechRatePolicy.normalize(rate)
         textToSpeech?.setSpeechRate(speechRate)
         preferences.edit().putFloat("speech_rate", speechRate).apply()
     }
