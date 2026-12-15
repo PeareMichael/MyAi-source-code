@@ -48,7 +48,13 @@ class AppEventLogger(filesDir: File) {
         while (recentEvents.size > MAX_RECENT_EVENTS) recentEvents.removeAt(0)
 
         runCatching {
-            val previous = if (logFile.exists()) logFile.readLines().takeLast(MAX_RECENT_EVENTS - 1) else emptyList()
+            // Re-sanitise disk contents before every rewrite: a changed or
+            // partially corrupted file must not reintroduce free text.
+            val previous = if (logFile.exists()) {
+                logFile.readLines().takeLast(MAX_RECENT_EVENTS - 1).map(::sanitizeStoredEntry)
+            } else {
+                emptyList()
+            }
             logFile.writeText((previous + entry).joinToString(System.lineSeparator(), postfix = System.lineSeparator()))
         }
     }
