@@ -18,18 +18,30 @@ class AppEventLogger(filesDir: File) {
     init {
         runCatching {
             if (logFile.exists()) {
-                recentEvents.addAll(logFile.readLines().takeLast(MAX_RECENT_EVENTS))
+                val previous = logFile.readLines().takeLast(MAX_RECENT_EVENTS)
+                val sanitized = previous.map(::sanitizeStoredEntry)
+                recentEvents.addAll(sanitized)
+                if (sanitized != previous) {
+                    logFile.writeText(sanitized.joinToString(System.lineSeparator(), postfix = System.lineSeparator()))
+                }
             }
         }
     }
 
+    private fun sanitizeStoredEntry(entry: String): String {
+        val parts = entry.split(' ', limit = 2)
+        val timestamp = parts.firstOrNull()?.takeIf(TIME_PATTERN::matches) ?: INVALID_TIMESTAMP
+        val name = parts.getOrNull(1).orEmpty()
+        val safeName = sanitizeEventName(name)
+        return "$timestamp $safeName"
+    }
+
+    private fun sanitizeEventName(name: String): String =
+        if (name.length <= MAX_EVENT_NAME_LENGTH && EVENT_NAME_PATTERN.matches(name)) name else INVALID_EVENT_NAME
+
     @Synchronized
     fun record(name: String) {
-        val safeName = if (name.length <= MAX_EVENT_NAME_LENGTH && EVENT_NAME_PATTERN.matches(name)) {
-            name
-        } else {
-            INVALID_EVENT_NAME
-        }
+        val safeName = sanitizeEventName(name)
         val stamp = SimpleDateFormat("HH:mm:ss", Locale.UK).format(Date())
         val entry = "$stamp $safeName"
         recentEvents.add(entry)
@@ -49,6 +61,8 @@ class AppEventLogger(filesDir: File) {
         private const val MAX_RECENT_EVENTS = 30
         private const val MAX_EVENT_NAME_LENGTH = 48
         private const val INVALID_EVENT_NAME = "invalid_event"
+        private const val INVALID_TIMESTAMP = "00:00:00"
         private val EVENT_NAME_PATTERN = Regex("[a-z0-9_]+")
+        private val TIME_PATTERN = Regex("\\d{2}:\\d{2}:\\d{2}")
     }
 }
