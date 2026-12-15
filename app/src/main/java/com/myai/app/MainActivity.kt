@@ -97,7 +97,9 @@ class MainActivity : ComponentActivity() {
 
     private fun runAutomatedTests(): String {
         val store = AutomatedTestRunStore(File(filesDir, "myai-test-runs.json"))
-        val runId = store.beginRun()
+        val runId = runCatching { store.beginRun() }.getOrElse {
+            return "Test history is unavailable. Existing stored data was left unchanged."
+        }
         var passed = 0
         var warnings = 0
         var failed = 0
@@ -112,7 +114,9 @@ class MainActivity : ComponentActivity() {
                     else -> failed++
                 }
             } catch (error: Exception) {
-                store.recordCheck(runId, name, AutomatedTestRunStore.FAIL, "Check could not complete")
+                runCatching {
+                    store.recordCheck(runId, name, AutomatedTestRunStore.FAIL, "Check could not complete")
+                }
                 failed++
             }
         }
@@ -153,9 +157,13 @@ class MainActivity : ComponentActivity() {
             (if (ok) AutomatedTestRunStore.PASS else AutomatedTestRunStore.WARN) to
                 (if (ok) "Crash snapshot is readable or none is recorded" else "Crash snapshot could not be read")
         }
-        store.finishRun(runId)
+        val saved = runCatching { store.finishRun(runId) }.isSuccess
         event("automated_test_completed")
-        return "Test run saved: $passed passed, $warnings warnings, $failed failed. History retained on this device."
+        return if (saved) {
+            "Test run saved: $passed passed, $warnings warnings, $failed failed. History retained on this device."
+        } else {
+            "Test run stopped before final save. Any saved checks remain in history as an incomplete run."
+        }
     }
 
     private fun buildReport(): String =
@@ -236,7 +244,7 @@ private fun HomePage(
     Spacer(Modifier.height(10.dp))
     Button(onClick = { onNavigate("Orientation") }, Modifier.fillMaxWidth()) { Text("Open orientation") }
     OutlinedButton(onClick = { onNavigate("Memory") }, Modifier.fillMaxWidth()) { Text("Open memory store") }
-    OutlinedButton(onClick = onReport, Modifier.fillMaxWidth()) { Text("Generate diagnostics report") }
+    OutlinedButton(onClick = onReport, Modifier.fillMaxWidth()) { Text("DATA REPORT") }
 }
 
 @Composable
