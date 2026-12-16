@@ -259,39 +259,54 @@ private fun HomePage(
     var draft by remember { mutableStateOf("Hello, MyAi.") }
     var chatDraft by remember { mutableStateOf("") }
     val chatItems = remember { mutableStateListOf<Pair<Boolean, String>>() }
-    Spacer(Modifier.height(10.dp))
-    Text(if (isSpeaking) "Speaking" else "Ready", color = if (isSpeaking) AccentBlue else Color.White, fontSize = 16.sp)
+    Spacer(Modifier.height(12.dp))
     SpeechWaveform(isSpeaking, AccentBlue)
-    Text(speechStatus, color = Muted, fontSize = 12.sp)
-    Spacer(Modifier.height(18.dp))
-    StatusPanel("AI Brain", "Not connected — no AI responses are generated in this build")
-    StatusPanel("Orientation", if (orientationSaved) "Five answers saved on this device" else "Not completed")
-    StatusPanel("Memory", "Local factual, experience and imagination records")
-    Spacer(Modifier.height(16.dp))
-    Text("CHAT PREVIEW", color = AccentBlue, fontSize = 11.sp)
-    Text("Local-only preview. Messages are not sent to an AI model or saved as Memory. The system notice below is not an AI response.", color = Muted, fontSize = 12.sp)
-    Spacer(Modifier.height(7.dp))
-    chatItems.forEach { (fromUser, message) ->
-        StatusPanel(if (fromUser) "YOU" else "SYSTEM STATUS — NOT AN AI RESPONSE", message)
-    }
-    EditBox(chatDraft, { chatDraft = it.take(2000) }, "Write a message")
-    Button(
-        onClick = {
-            val message = chatDraft.trim()
-            if (message.isNotEmpty()) {
-                chatItems.add(true to message)
-                chatItems.add(false to "Message displayed locally. No Brain is connected, so MyAi has not generated a reply.")
-                while (chatItems.size > 20) chatItems.removeAt(0)
-                chatDraft = ""
+    Text(if (isSpeaking) "Speaking…" else "MYAI · THE FOUNDATION", color = AccentBlue, fontSize = 12.sp, letterSpacing = 0.6.sp)
+    Text(speechStatus, color = Muted, fontSize = 11.sp)
+    Spacer(Modifier.height(14.dp))
+    Text("Local-only message preview. Messages are not sent to an AI model or saved as Memory.", color = Muted, fontSize = 11.sp)
+    if (chatItems.isEmpty()) {
+        Text("Message preview is ready. The AI Brain is not connected yet.", color = Muted, fontSize = 15.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp))
+    } else {
+        chatItems.takeLast(8).forEach { (fromUser, message) ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = if (fromUser) Arrangement.End else Arrangement.Start) {
+                Column(
+                    Modifier.fillMaxWidth(0.88f).padding(vertical = 4.dp)
+                        .background(if (fromUser) Color(0xFF1D3D5B) else RaisedPanel, RoundedCornerShape(16.dp))
+                        .padding(horizontal = 14.dp, vertical = 11.dp)
+                ) {
+                    Text(if (fromUser) "YOU" else "SYSTEM STATUS — NOT AN AI RESPONSE", color = AccentBlue, fontSize = 10.sp)
+                    Text(message, color = Color(0xFFF1F5F9), fontSize = 14.sp)
+                }
             }
-        },
-        enabled = chatDraft.isNotBlank(),
-        modifier = Modifier.fillMaxWidth()
-    ) { Text("Send to local preview") }
-    Spacer(Modifier.height(16.dp))
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            EditBox(chatDraft, { chatDraft = it.take(2000) }, "Write a message…")
+        }
+        Spacer(Modifier.width(7.dp))
+        Button(
+            onClick = {
+                val message = chatDraft.trim()
+                if (message.isNotEmpty()) {
+                    chatItems.add(true to message)
+                    chatItems.add(false to "Message received locally. The AI Brain is not connected, so no conversational reply was generated.")
+                    while (chatItems.size > 20) chatItems.removeAt(0)
+                    chatDraft = ""
+                }
+            },
+            enabled = chatDraft.isNotBlank(),
+            contentPadding = PaddingValues(horizontal = 13.dp, vertical = 12.dp)
+        ) { Text("↑") }
+    }
+    Spacer(Modifier.height(12.dp))
+    Text("Orientation: " + if (orientationSaved) "Complete" else "Not completed", color = Muted, fontSize = 11.sp)
+    Text("Memory: local records stored on this device", color = Muted, fontSize = 11.sp)
+    Spacer(Modifier.height(14.dp))
     Text("VOICE TEST", color = AccentBlue, fontSize = 11.sp)
-    Spacer(Modifier.height(7.dp))
-    EditBox(draft, { draft = it }, "Type text for MyAi to speak")
+    EditBox(draft, { draft = it }, "Text for MyAi to speak")
     Button(onClick = { if (draft.isNotBlank()) onSpeak(draft.trim()) }, Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = AccentBlue, contentColor = Bg)) { Text("Speak text") }
     Spacer(Modifier.height(10.dp))
     Button(onClick = { onNavigate("Orientation") }, Modifier.fillMaxWidth()) { Text("Open orientation") }
