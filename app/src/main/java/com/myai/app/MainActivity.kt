@@ -256,14 +256,37 @@ private fun HomePage(
     orientationSaved: Boolean, onNavigate: (String) -> Unit
 ) {
     var draft by remember { mutableStateOf("Hello, MyAi.") }
+    var chatDraft by remember { mutableStateOf("") }
+    val chatItems = remember { mutableStateListOf<Pair<Boolean, String>>() }
     Spacer(Modifier.height(10.dp))
     Text(if (isSpeaking) "Speaking" else "Ready", color = if (isSpeaking) Gold else Color.White, fontSize = 16.sp)
     SpeechWaveform(isSpeaking, Gold)
     Text(speechStatus, color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(18.dp))
-    StatusPanel("AI Brain", "Not connected yet — offline inference is a future milestone")
+    StatusPanel("AI Brain", "Not connected — no AI responses are generated in this build")
     StatusPanel("Orientation", if (orientationSaved) "Five answers saved on this device" else "Not completed")
     StatusPanel("Memory", "Local factual, experience and imagination records")
+    Spacer(Modifier.height(16.dp))
+    Text("CHAT PREVIEW", color = Gold, fontSize = 11.sp)
+    Text("Local-only preview. Messages are not sent to an AI model or saved as Memory. The system notice below is not an AI response.", color = Muted, fontSize = 12.sp)
+    Spacer(Modifier.height(7.dp))
+    chatItems.forEach { (fromUser, message) ->
+        StatusPanel(if (fromUser) "YOU" else "SYSTEM STATUS — NOT AN AI RESPONSE", message)
+    }
+    EditBox(chatDraft, { chatDraft = it.take(2000) }, "Write a message")
+    Button(
+        onClick = {
+            val message = chatDraft.trim()
+            if (message.isNotEmpty()) {
+                chatItems.add(true to message)
+                chatItems.add(false to "Message displayed locally. No Brain is connected, so MyAi has not generated a reply.")
+                while (chatItems.size > 20) chatItems.removeAt(0)
+                chatDraft = ""
+            }
+        },
+        enabled = chatDraft.isNotBlank(),
+        modifier = Modifier.fillMaxWidth()
+    ) { Text("Send to local preview") }
     Spacer(Modifier.height(16.dp))
     Text("VOICE TEST", color = Gold, fontSize = 11.sp)
     Spacer(Modifier.height(7.dp))
