@@ -17,7 +17,8 @@ import com.myai.app.core.data.MemoryRepository
 private val Panel = Color(0xFF1B2936)
 private val RaisedPanel = Color(0xFF243443)
 private val AccentBlue = Color(0xFF2589D8)
-private val Muted = Color(0xFF8993A2)
+private val Muted = Color(0xFFB0BEC8)
+private val Ink = Color(0xFFF1F5F9)
 
 @Composable
 fun MemoryPage(context: Context, prefs: android.content.SharedPreferences, refresh: Int, onChanged: () -> Unit) {
@@ -34,7 +35,7 @@ fun MemoryPage(context: Context, prefs: android.content.SharedPreferences, refre
     Text("LOCAL MEMORY STORE", color = AccentBlue, fontSize = 13.sp)
     Text("Three separate types. Fiction is never silently treated as fact.", color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(12.dp))
-    Text("Record type", color = Color.White, fontSize = 13.sp)
+    Text("Record type", color = Ink, fontSize = 13.sp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         MemoryRules.categories.forEach { item ->
             FilterChip(selected = category == item, onClick = { category = item }, label = { Text(item, fontSize = 10.sp) })
@@ -81,7 +82,7 @@ fun MemoryPage(context: Context, prefs: android.content.SharedPreferences, refre
         val item = memories[recordIndex]
         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).background(RaisedPanel, RoundedCornerShape(9.dp)).padding(10.dp)) {
             Text(item.type, color = AccentBlue, fontSize = 11.sp)
-            Text(item.text, color = Color.White, fontSize = 13.sp)
+            Text(item.text, color = Ink, fontSize = 13.sp)
             TextButton(onClick = { deleteIndex = recordIndex }) {
                 Text("Delete record", color = Color(0xFFFF8A80), fontSize = 11.sp)
             }
@@ -112,7 +113,7 @@ private fun MemoryEditBox(value: String, onValueChange: (String) -> Unit, hint: 
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).background(Panel, RoundedCornerShape(10.dp)).padding(12.dp),
-        textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
+        textStyle = androidx.compose.ui.text.TextStyle(color = Ink, fontSize = 14.sp),
         decorationBox = { inner ->
             Box {
                 if (value.isEmpty()) Text(hint, color = Muted, fontSize = 13.sp)
