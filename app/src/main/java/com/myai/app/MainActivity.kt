@@ -44,9 +44,10 @@ import com.myai.app.core.diagnostics.memoryRecordCountLabel
 import com.myai.app.core.speech.SpeechController
 import com.myai.app.core.data.OrientationStore
 
-private val Bg = Color(0xFF10141D)
-private val Panel = Color(0xFF202735)
-private val Gold = Color(0xFFF4C84A)
+private val Bg = Color(0xFF101923)
+private val Panel = Color(0xFF1B2936)
+private val RaisedPanel = Color(0xFF243443)
+private val AccentBlue = Color(0xFF2589D8)
 private val Muted = Color(0xFF8993A2)
 private val questions = listOf(
     "How would you describe yourself?",
@@ -219,7 +220,7 @@ private fun MyAiApp(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
                     Text("MYAI", color = Color.White, fontSize = 25.sp)
-                    Text("2.0 FOUNDATION", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                    Text("2.0 FOUNDATION", color = AccentBlue, fontSize = 10.sp, letterSpacing = 2.sp)
                 }
                 Text("v0.2.0", color = Muted, fontSize = 12.sp)
             }
@@ -227,7 +228,7 @@ private fun MyAiApp(
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf("Home", "Orientation", "Memory", "Diagnostics", "Settings").forEach { item ->
                     TextButton(onClick = { page = item }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                        Text(item, color = if (page == item) Gold else Muted, fontSize = 11.sp)
+                        Text(item, color = if (page == item) AccentBlue else Muted, fontSize = 11.sp)
                     }
                 }
             }
@@ -259,15 +260,15 @@ private fun HomePage(
     var chatDraft by remember { mutableStateOf("") }
     val chatItems = remember { mutableStateListOf<Pair<Boolean, String>>() }
     Spacer(Modifier.height(10.dp))
-    Text(if (isSpeaking) "Speaking" else "Ready", color = if (isSpeaking) Gold else Color.White, fontSize = 16.sp)
-    SpeechWaveform(isSpeaking, Gold)
+    Text(if (isSpeaking) "Speaking" else "Ready", color = if (isSpeaking) AccentBlue else Color.White, fontSize = 16.sp)
+    SpeechWaveform(isSpeaking, AccentBlue)
     Text(speechStatus, color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(18.dp))
     StatusPanel("AI Brain", "Not connected — no AI responses are generated in this build")
     StatusPanel("Orientation", if (orientationSaved) "Five answers saved on this device" else "Not completed")
     StatusPanel("Memory", "Local factual, experience and imagination records")
     Spacer(Modifier.height(16.dp))
-    Text("CHAT PREVIEW", color = Gold, fontSize = 11.sp)
+    Text("CHAT PREVIEW", color = AccentBlue, fontSize = 11.sp)
     Text("Local-only preview. Messages are not sent to an AI model or saved as Memory. The system notice below is not an AI response.", color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(7.dp))
     chatItems.forEach { (fromUser, message) ->
@@ -288,10 +289,10 @@ private fun HomePage(
         modifier = Modifier.fillMaxWidth()
     ) { Text("Send to local preview") }
     Spacer(Modifier.height(16.dp))
-    Text("VOICE TEST", color = Gold, fontSize = 11.sp)
+    Text("VOICE TEST", color = AccentBlue, fontSize = 11.sp)
     Spacer(Modifier.height(7.dp))
     EditBox(draft, { draft = it }, "Type text for MyAi to speak")
-    Button(onClick = { if (draft.isNotBlank()) onSpeak(draft.trim()) }, Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Bg)) { Text("Speak text") }
+    Button(onClick = { if (draft.isNotBlank()) onSpeak(draft.trim()) }, Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = AccentBlue, contentColor = Bg)) { Text("Speak text") }
     Spacer(Modifier.height(10.dp))
     Button(onClick = { onNavigate("Orientation") }, Modifier.fillMaxWidth()) { Text("Open orientation") }
     OutlinedButton(onClick = { onNavigate("Memory") }, Modifier.fillMaxWidth()) { Text("Open memory store") }
@@ -300,11 +301,11 @@ private fun HomePage(
 
 @Composable
 private fun SettingsPage(speechRate: Float, onRateChange: (Float) -> Unit) {
-    Text("SETTINGS", color = Gold, fontSize = 13.sp)
+    Text("SETTINGS", color = AccentBlue, fontSize = 13.sp)
     Spacer(Modifier.height(8.dp))
     Text("Speech output", color = Color.White, fontSize = 16.sp)
     Text("Speech rate", color = Muted, fontSize = 12.sp)
-    Text(String.format(Locale.UK, "%.1fx", speechRate), color = Gold, fontSize = 20.sp)
+    Text(String.format(Locale.UK, "%.1fx", speechRate), color = AccentBlue, fontSize = 20.sp)
     Slider(
         value = speechRate,
         onValueChange = onRateChange,
@@ -324,8 +325,8 @@ private fun SettingsPage(speechRate: Float, onRateChange: (Float) -> Unit) {
 
 @Composable
 private fun StatusPanel(title: String, value: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).background(Panel, RoundedCornerShape(10.dp)).padding(12.dp)) {
-        Text(title, color = Gold, fontSize = 12.sp)
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).background(RaisedPanel, RoundedCornerShape(10.dp)).padding(12.dp)) {
+        Text(title, color = AccentBlue, fontSize = 12.sp)
         Text(value, color = Color.White, fontSize = 12.sp)
     }
 }
@@ -336,7 +337,7 @@ private fun OrientationPage(prefs: android.content.SharedPreferences, saved: Boo
     val answers = remember { mutableStateListOf<String>().apply {
         addAll(orientationStore.loadAnswers())
     } }
-    Text("FIRST-LAUNCH ORIENTATION", color = Gold, fontSize = 13.sp)
+    Text("FIRST-LAUNCH ORIENTATION", color = AccentBlue, fontSize = 13.sp)
     Spacer(Modifier.height(6.dp))
     Text("Five open questions. Your original answers are saved locally and are not overwritten.", color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(12.dp))
@@ -351,7 +352,7 @@ private fun OrientationPage(prefs: android.content.SharedPreferences, saved: Boo
         Spacer(Modifier.height(12.dp))
     }
     if (saved) {
-        Text("Orientation saved. Original answers are locked in this prototype.", color = Gold, fontSize = 13.sp)
+        Text("Orientation saved. Original answers are locked in this prototype.", color = AccentBlue, fontSize = 13.sp)
     } else {
         Button(
             onClick = {
@@ -369,7 +370,7 @@ private fun OrientationPage(prefs: android.content.SharedPreferences, saved: Boo
 private fun DiagnosticsPage(onReport: () -> Unit, onTest: () -> String, speechStatus: String, orientationSaved: Boolean, prefs: android.content.SharedPreferences, refresh: Int) {
     var testResult by remember { mutableStateOf("No test run this session") }
     val memoryStatus = remember(refresh) { memoryRecordCountLabel(prefs.getString("memories", "[]")) }
-    Text("SYSTEM CHECK", color = Gold, fontSize = 13.sp)
+    Text("SYSTEM CHECK", color = AccentBlue, fontSize = 13.sp)
     StatusPanel("Interface", "Available")
     StatusPanel("Text-to-speech", speechStatus)
     StatusPanel("Orientation", if (orientationSaved) "Saved" else "Incomplete")
