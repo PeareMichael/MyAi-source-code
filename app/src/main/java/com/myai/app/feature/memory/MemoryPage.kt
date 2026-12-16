@@ -14,8 +14,9 @@ import androidx.compose.ui.unit.sp
 import com.myai.app.core.data.MemoryRecord
 import com.myai.app.core.data.MemoryRepository
 
-private val Panel = Color(0xFF202735)
-private val Gold = Color(0xFFF4C84A)
+private val Panel = Color(0xFF1B2936)
+private val RaisedPanel = Color(0xFF243443)
+private val AccentBlue = Color(0xFF2589D8)
 private val Muted = Color(0xFF8993A2)
 
 @Composable
@@ -30,7 +31,7 @@ fun MemoryPage(context: Context, prefs: android.content.SharedPreferences, refre
     val visibleMemoryIndices = remember(memories, search) {
         MemoryRules.matchingRecordIndices(memories, search)
     }
-    Text("LOCAL MEMORY STORE", color = Gold, fontSize = 13.sp)
+    Text("LOCAL MEMORY STORE", color = AccentBlue, fontSize = 13.sp)
     Text("Three separate types. Fiction is never silently treated as fact.", color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(12.dp))
     Text("Record type", color = Color.White, fontSize = 13.sp)
@@ -59,7 +60,7 @@ fun MemoryPage(context: Context, prefs: android.content.SharedPreferences, refre
         Text(if (memories.size >= MemoryRules.MAX_RECORDS) "Memory limit reached (250 records). Export your records before adding more." else "${note.length}/${MemoryRules.MAX_NOTE_LENGTH} characters", color = Muted, fontSize = 10.sp)
     }
     Spacer(Modifier.height(16.dp))
-    Text("SAVED RECORDS (${memories.size})", color = Gold, fontSize = 12.sp)
+    Text("SAVED RECORDS (${memories.size})", color = AccentBlue, fontSize = 12.sp)
     if (memories.isNotEmpty()) {
         MemoryEditBox(search, { search = it.take(MemoryRules.MAX_SEARCH_LENGTH) }, "Search saved memories")
         OutlinedButton(
@@ -78,8 +79,8 @@ fun MemoryPage(context: Context, prefs: android.content.SharedPreferences, refre
     else if (visibleMemoryIndices.isEmpty()) Text("No matching memories.", color = Muted, fontSize = 12.sp)
     visibleMemoryIndices.asReversed().forEach { recordIndex ->
         val item = memories[recordIndex]
-        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).background(Panel, RoundedCornerShape(9.dp)).padding(10.dp)) {
-            Text(item.type, color = Gold, fontSize = 11.sp)
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).background(RaisedPanel, RoundedCornerShape(9.dp)).padding(10.dp)) {
+            Text(item.type, color = AccentBlue, fontSize = 11.sp)
             Text(item.text, color = Color.White, fontSize = 13.sp)
             TextButton(onClick = { deleteIndex = recordIndex }) {
                 Text("Delete record", color = Color(0xFFFF8A80), fontSize = 11.sp)
