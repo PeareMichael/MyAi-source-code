@@ -48,7 +48,8 @@ private val Bg = Color(0xFF101923)
 private val Panel = Color(0xFF1B2936)
 private val RaisedPanel = Color(0xFF243443)
 private val AccentBlue = Color(0xFF2589D8)
-private val Muted = Color(0xFF8993A2)
+private val Muted = Color(0xFFB0BEC8)
+private val Ink = Color(0xFFF1F5F9)
 private val questions = listOf(
     "How would you describe yourself?",
     "What matters most to you in life?",
@@ -219,7 +220,7 @@ private fun MyAiApp(
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("MYAI", color = Color.White, fontSize = 25.sp)
+                    Text("MYAI", color = Ink, fontSize = 25.sp)
                     Text("2.0 FOUNDATION", color = AccentBlue, fontSize = 10.sp, letterSpacing = 2.sp)
                 }
                 Text("v0.2.0", color = Muted, fontSize = 12.sp)
@@ -232,7 +233,7 @@ private fun MyAiApp(
                     }
                 }
             }
-            HorizontalDivider(color = Color(0xFF303A4A))
+            HorizontalDivider(color = Color(0xFF344653))
             Spacer(Modifier.height(10.dp))
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 when (page) {
@@ -318,7 +319,7 @@ private fun HomePage(
 private fun SettingsPage(speechRate: Float, onRateChange: (Float) -> Unit) {
     Text("SETTINGS", color = AccentBlue, fontSize = 13.sp)
     Spacer(Modifier.height(8.dp))
-    Text("Speech output", color = Color.White, fontSize = 16.sp)
+    Text("Speech output", color = Ink, fontSize = 16.sp)
     Text("Speech rate", color = Muted, fontSize = 12.sp)
     Text(String.format(Locale.UK, "%.1fx", speechRate), color = AccentBlue, fontSize = 20.sp)
     Slider(
@@ -342,7 +343,7 @@ private fun SettingsPage(speechRate: Float, onRateChange: (Float) -> Unit) {
 private fun StatusPanel(title: String, value: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).background(RaisedPanel, RoundedCornerShape(10.dp)).padding(12.dp)) {
         Text(title, color = AccentBlue, fontSize = 12.sp)
-        Text(value, color = Color.White, fontSize = 12.sp)
+        Text(value, color = Ink, fontSize = 12.sp)
     }
 }
 
@@ -357,10 +358,10 @@ private fun OrientationPage(prefs: android.content.SharedPreferences, saved: Boo
     Text("Five open questions. Your original answers are saved locally and are not overwritten.", color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(12.dp))
     questions.forEachIndexed { index, question ->
-        Text("${index + 1}. $question", color = Color.White, fontSize = 14.sp)
+        Text("${index + 1}. $question", color = Ink, fontSize = 14.sp)
         Spacer(Modifier.height(5.dp))
         if (saved) {
-            Text(answers[index], color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(10.dp)).padding(12.dp))
+            Text(answers[index], color = Ink, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(10.dp)).padding(12.dp))
         } else {
             EditBox(answers[index], { answers[index] = it.take(2000) }, "Your answer")
         }
@@ -395,7 +396,7 @@ private fun DiagnosticsPage(onReport: () -> Unit, onTest: () -> String, speechSt
     Spacer(Modifier.height(14.dp))
     Text("TEST runs automated local checks and saves each result to on-device history. It does not create a report.", color = Muted, fontSize = 12.sp)
     Button(onClick = { testResult = onTest() }, Modifier.fillMaxWidth()) { Text("TEST") }
-    Text(testResult, color = Color.White, fontSize = 12.sp)
+    Text(testResult, color = Ink, fontSize = 12.sp)
     Spacer(Modifier.height(8.dp))
     Text("DATA REPORT creates and shares one consolidated device report, including stored test history. It does not rerun tests or clear history.", color = Muted, fontSize = 12.sp)
     Button(onClick = onReport, Modifier.fillMaxWidth()) { Text("DATA REPORT") }
@@ -406,7 +407,7 @@ private fun EditBox(value: String, onValueChange: (String) -> Unit, hint: String
     BasicTextField(
         value = value, onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).background(Panel, RoundedCornerShape(10.dp)).padding(12.dp),
-        textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
+        textStyle = TextStyle(color = Ink, fontSize = 14.sp),
         decorationBox = { inner ->
             Box {
                 if (value.isEmpty()) Text(hint, color = Muted, fontSize = 13.sp)
